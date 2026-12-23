@@ -14,6 +14,8 @@
 # 5. Aligned political posts vs the non-political baseline. Asks whether
 #    the political gap is only a reaction to opposed content.
 # 6. Sizes of the six order blocks against equal allocation.
+# 7. Alignment gap among participants who flagged the clear spam post
+#    (filler S1), used as an attention check. Not preregistered.
 #
 # Input:  Input_data_long/Moderation_Data_Long_Format.rds (script 1)
 # Output: csv_output_results/Checks_*.csv,
@@ -166,6 +168,19 @@ block_tab <- tibble(ChiSq = unname(chi$statistic), df = unname(chi$parameter),
                     p = chi$p.value, Min_n = min(blocks$n), Max_n = max(blocks$n))
 
 
+
+## 7. PARTICIPANTS WHO FLAGGED THE CLEAR SPAM POST
+
+spam <- filter(df_long, Condition == "S1")
+stopifnot(nrow(spam) == n_distinct(df_political$ParticipantID))
+attentive_ids <- spam$ParticipantID[spam$ViolationRecognition == 1]
+
+attentive <- map_dfr(dvs, function(dv) {
+  gap_row(person_gap(filter(df_political, ParticipantID %in% attentive_ids), dv)$d) %>%
+    mutate(DV = dv, Share_flagged_spam = length(attentive_ids) / nrow(spam))
+}) %>% relocate(DV)
+
+
 ## SAVE
 
 write_csv(gap_civility,  "csv_output_results/Checks_AlignmentGap_ByCivility.csv")
@@ -174,6 +189,7 @@ write_csv(party_main,    "csv_output_results/Checks_PartyDifference.csv")
 write_csv(flagged,       "csv_output_results/Checks_Severity_FlaggedOnly.csv")
 write_csv(aligned_vs_np, "csv_output_results/Checks_Aligned_vs_NonPolitical.csv")
 write_csv(block_tab,     "csv_output_results/Checks_BlockSizes.csv")
+write_csv(attentive,     "csv_output_results/Checks_AlignmentGap_Attentive.csv")
 
 report <- function() {
   show <- function(title, x) {
@@ -189,6 +205,7 @@ report <- function() {
   show("5. Aligned political - non-political, by civility", aligned_vs_np)
   show("6. Order blocks", blocks)
   show("6. Order blocks vs equal allocation", block_tab)
+  show("7. Alignment gap among participants who flagged the clear spam post", attentive)
 }
 
 report()

@@ -147,6 +147,7 @@ chk_pmain <- read_csv(paste0(ANOVA_DIR, "Checks_PartyDifference.csv"),         s
 chk_flag  <- read_csv(paste0(ANOVA_DIR, "Checks_Severity_FlaggedOnly.csv"),    show_col_types=FALSE)
 chk_np    <- read_csv(paste0(ANOVA_DIR, "Checks_Aligned_vs_NonPolitical.csv"), show_col_types=FALSE)
 chk_block <- read_csv(paste0(ANOVA_DIR, "Checks_BlockSizes.csv"),              show_col_types=FALSE)
+chk_att   <- read_csv(paste0(ANOVA_DIR, "Checks_AlignmentGap_Attentive.csv"),  show_col_types=FALSE)
 cat("All CSVs loaded\n")
 
 # COLLECT VALUES
@@ -337,6 +338,13 @@ r <- one_row(chk_flag, Model="Mixed model (random intercept)")
 vals$FlaggedESGap <- fmt_gap(r, "es")
 vals$FlaggedESP   <- fmt_p(r$p)
 vals$FlaggedN     <- format(r$N_obs, big.mark=",")
+
+# Participants who flagged the clear spam post
+r <- one_row(chk_att, DV="ViolationRecognition")
+vals$AttentiveVRGap <- fmt_gap(r, "vr")
+vals$AttentiveN     <- sprintf("%d", as.integer(r$N))
+vals$AttentiveShare <- sprintf("%.1f\\%%", r$Share_flagged_spam*100)
+vals$AttentiveESGap <- fmt_gap(one_row(chk_att, DV="EnforcementSeverity"), "es")
 
 # Order block sizes
 vals$BlockSizeTest <- sprintf("$\\chi^2(%d) = %.2f$, %s", as.integer(chk_block$df), chk_block$ChiSq, fmt_p(chk_block$p))
