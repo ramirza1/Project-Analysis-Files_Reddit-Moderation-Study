@@ -26,12 +26,14 @@ Each post was rated on a five-point action scale: *take no action*, *issue a war
 
 ```
 .
+├── 0. Check_order_labels.R                     # one-off: order labels vs. the raw Qualtrics export (not in repo)
 ├── 1. Longform_data prep_script.R              # wide → long data prep
 ├── 2. Study_Analysis.R                         # main hypotheses (H1–H3)
 ├── 3. Political_vs_NonPolitical_Comparison.R   # political vs. non-political baseline
 ├── 4. Study_Analysis_Dem and Rep.R             # exploratory partisan subgroups
 ├── 5. Study_Analysis_Robustness_Order.R        # order-block robustness check
 ├── 6. Study_Analysis_Robustness_leave-one-out.R# leave-one-topic-out robustness check
+├── 6b. Study_Analysis_Additional_Checks.R     # gaps by civility and party, flagged-only severity, block sizes
 ├── 7_Write_study_outputs_to_tex.R              # writes reported statistics to LaTeX macros
 │
 ├── Input_data_wide/        # prepared survey export (one row per participant) + topic map
@@ -95,9 +97,10 @@ Run the scripts in numbered order from the project root. They use relative paths
 | 4 | `4. Study_Analysis_Dem and Rep.R` | Runs the 3 × 2 ANOVAs separately for Democrats and Republicans (exploratory) | `ANOVA_GG_Dem*/Rep*`, `Democrats_*`/`Republicans_*` descriptives, `Partisan_*.png` |
 | 5 | `5. Study_Analysis_Robustness_Order.R` | Runs mixed ANOVAs with order block as a between-subjects factor | `ANOVA_GG_Order*`, `Robustness_Order_*` |
 | 6 | `6. Study_Analysis_Robustness_leave-one-out.R` | Refits the models six times, dropping one topic each time. Uses mixed models with a participant random intercept: `lmer` for severity, logistic `glmer` for recognition | `Robustness_LeaveOneOut_*` |
-| 7 | `7_Write_study_outputs_to_tex.R` | Reads the CSVs from steps 2–6 and writes formatted statistics as LaTeX macros | `study_outputs.tex` |
+| 6b | `6b. Study_Analysis_Additional_Checks.R` | Tests the alignment gap at each civility level and between parties, severity among flagged posts only, aligned political vs. non-political posts, and order block sizes | `Checks_*`, `Additional_Checks_Results.txt` |
+| 7 | `7_Write_study_outputs_to_tex.R` | Reads the CSVs from steps 2–6b and writes formatted statistics as LaTeX macros | `study_outputs.tex` |
 
-Script 7 needs no R objects in memory. It only needs the CSVs that scripts 2–6 produce.
+Script 7 needs no R objects in memory. It only needs the CSVs that scripts 2–6b produce.
 
 ### Requirements
 

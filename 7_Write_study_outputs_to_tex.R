@@ -4,7 +4,7 @@
 # Fully standalone: reads from CSV outputs only.
 # No R analysis objects needed in environment.
 #
-# Pre-requisite: run scripts 2–6 at least once so
+# Pre-requisite: run scripts 2–6b at least once so
 # their CSV outputs exist.
 #
 # Output: study_outputs.tex
@@ -139,6 +139,14 @@ leave_es     <- read_csv(paste0(ANOVA_DIR, "Robustness_LeaveOneOut_ES.csv"),    
 leave_vr     <- read_csv(paste0(ANOVA_DIR, "Robustness_LeaveOneOut_VR.csv"),     show_col_types=FALSE)
 leave_gap_es <- read_csv(paste0(ANOVA_DIR, "Robustness_LeaveOneOut_Gap_ES.csv"), show_col_types=FALSE)
 leave_gap_vr <- read_csv(paste0(ANOVA_DIR, "Robustness_LeaveOneOut_Gap_VR.csv"), show_col_types=FALSE)
+
+# Additional checks (script 6b)
+chk_civ   <- read_csv(paste0(ANOVA_DIR, "Checks_AlignmentGap_ByCivility.csv"), show_col_types=FALSE)
+chk_party <- read_csv(paste0(ANOVA_DIR, "Checks_AlignmentGap_ByParty.csv"),    show_col_types=FALSE)
+chk_pmain <- read_csv(paste0(ANOVA_DIR, "Checks_PartyDifference.csv"),         show_col_types=FALSE)
+chk_flag  <- read_csv(paste0(ANOVA_DIR, "Checks_Severity_FlaggedOnly.csv"),    show_col_types=FALSE)
+chk_np    <- read_csv(paste0(ANOVA_DIR, "Checks_Aligned_vs_NonPolitical.csv"), show_col_types=FALSE)
+chk_block <- read_csv(paste0(ANOVA_DIR, "Checks_BlockSizes.csv"),              show_col_types=FALSE)
 cat("All CSVs loaded\n")
 
 # COLLECT VALUES
@@ -275,6 +283,63 @@ vals$LeaveESCivMaxP   <- fmt_p(leave_p_max(leave_es, "Civility"))
 vals$LeaveVRCivMaxP   <- fmt_p(leave_p_max(leave_vr, "Civility"))
 vals$LeaveESIntMinP   <- fmt_p(min(leave_es$p[leave_es$Effect == "Civility:Alignment"]))
 vals$LeaveVRIntMinP   <- fmt_p(min(leave_vr$p[leave_vr$Effect == "Civility:Alignment"]))
+
+
+# ---- 9. Additional checks (script 6b) ----
+# Gaps are written as "estimate [low, high]", like the leave-one-out macros.
+
+# Negative numbers get a proper LaTeX minus sign, so use these in text, not math.
+fmt_gap <- function(row, unit) {
+  out <- if (unit == "vr") sprintf("%.1f\\,pp\\,[%.1f,\\,%.1f]", row$Gap*100, row$CI_low*100, row$CI_high*100)
+  else                     sprintf("%.2f\\,[%.2f,\\,%.2f]", row$Gap, row$CI_low, row$CI_high)
+  gsub("-", "$-$", out, fixed=TRUE)
+}
+one_row <- function(df, ...) {
+  filters <- list(...)
+  for (col in names(filters)) df <- df[df[[col]] == filters[[col]], ]
+  if (nrow(df) != 1) stop(paste("Expected one row:", paste(names(filters), filters, sep="=", collapse=", ")))
+  df
+}
+
+for (u in c("vr", "es")) {
+  dv  <- if (u == "vr") "ViolationRecognition" else "EnforcementSeverity"
+  U   <- toupper(u)
+  num <- function(x) if (u == "vr") sprintf("%.1f", x*100) else sprintf("%.2f", x)
+
+  # Alignment gap overall and by civility
+  for (civ in c("Overall", "Civil", "Borderline", "Uncivil")) {
+    vals[[paste0("Gap", U, sub("line", "", civ))]] <- fmt_gap(one_row(chk_civ, DV=dv, Civility=civ), u)
+  }
+
+  # Alignment gap by party, and the test of the difference
+  r <- one_row(chk_party, DV=dv)
+  vals[[paste0("Gap", U, "Dem")]]       <- num(r$Gap_Dem)
+  vals[[paste0("Gap", U, "Rep")]]       <- num(r$Gap_Rep)
+  vals[[paste0("Gap", U, "PartyDiff")]] <- fmt_gap(list(Gap=r$Diff, CI_low=r$CI_low, CI_high=r$CI_high), u)
+  vals[[paste0("Gap", U, "PartyP")]]    <- fmt_p(r$p)
+
+  # Overall party difference
+  vals[[paste0("Party", U, "P")]] <- fmt_p(one_row(chk_pmain, DV=dv)$p)
+
+  # Aligned political vs non-political
+  for (civ in c("Civil", "Borderline", "Uncivil")) {
+    tag <- sub("line", "", civ)
+    r   <- one_row(chk_np, DV=dv, Civility=civ)
+    vals[[paste0("AlignedNP", U, tag, "Gap")]] <- fmt_gap(r, u)
+    vals[[paste0("AlignedNP", U, tag, "P")]]   <- fmt_p(r$p_holm)
+    vals[[paste0("AlignedNP", U, tag, "Mean")]] <-
+      if (u == "vr") paste0(num(r$Mean_Aligned), "\\%") else num(r$Mean_Aligned)
+  }
+}
+
+# Severity among flagged posts only
+r <- one_row(chk_flag, Model="Mixed model (random intercept)")
+vals$FlaggedESGap <- fmt_gap(r, "es")
+vals$FlaggedESP   <- fmt_p(r$p)
+vals$FlaggedN     <- format(r$N_obs, big.mark=",")
+
+# Order block sizes
+vals$BlockSizeTest <- sprintf("$\\chi^2(%d) = %.2f$, %s", as.integer(chk_block$df), chk_block$ChiSq, fmt_p(chk_block$p))
 
 
 # WRITE study_outputs.tex

@@ -1,0 +1,69 @@
+ADDITIONAL CHECKS
+Participants: 254 
+
+--- 1. Alignment gap (opposed - aligned), overall and by civility ---
+                   DV   Civility   N     Gap   CI_low CI_high     t  df
+ ViolationRecognition    Overall 254 0.05643  0.02095  0.0919 3.132 253
+ ViolationRecognition      Civil 254 0.09449  0.02340  0.1656 2.618 253
+ ViolationRecognition Borderline 254 0.06693  0.00388  0.1300 2.091 253
+ ViolationRecognition    Uncivil 254 0.00787 -0.02855  0.0443 0.426 253
+  EnforcementSeverity    Overall 254 0.29396  0.19160  0.3963 5.656 253
+  EnforcementSeverity      Civil 254 0.27559  0.10561  0.4456 3.193 253
+  EnforcementSeverity Borderline 254 0.28740  0.13477  0.4400 3.708 253
+  EnforcementSeverity    Uncivil 254 0.31890  0.16842  0.4694 4.174 253
+        p     dz
+ 1.94e-03 0.1965
+ 9.39e-03 0.1642
+ 3.76e-02 0.1312
+ 6.71e-01 0.0267
+ 4.18e-08 0.3549
+ 1.59e-03 0.2003
+ 2.57e-04 0.2327
+ 4.13e-05 0.2619
+
+--- 2. Alignment gap by party (Welch test on person-level gaps) ---
+                   DV N_Dem N_Rep Gap_Dem Gap_Rep   Diff  CI_low CI_high    t
+ ViolationRecognition   139   115  0.0791   0.029 0.0502 -0.0223   0.123 1.36
+  EnforcementSeverity   139   115  0.2998   0.287 0.0128 -0.1976   0.223 0.12
+  df     p
+ 222 0.174
+ 218 0.905
+
+--- 3. Overall party difference (Republican - Democrat) ---
+                   DV Mean_Dem Mean_Rep   Diff   CI_low CI_high      p
+ ViolationRecognition    0.639    0.704 0.0653 -0.00489   0.135 0.0681
+  EnforcementSeverity    1.452    1.665 0.2132 -0.00162   0.428 0.0517
+
+--- 4. Severity gap among flagged posts only, adjusted for civility ---
+                          Model N_obs N_part   Gap CI_low CI_high        p
+ Mixed model (random intercept)  1019    245 0.265  0.168   0.361 9.59e-08
+      Participant fixed effects  1019    245 0.259  0.162   0.357 2.30e-07
+
+--- 5. Aligned political - non-political, by civility ---
+                   DV   Civility Mean_Aligned Mean_NonPolitical   N      Gap
+ ViolationRecognition      Civil        0.425            0.0866 254  0.33858
+ ViolationRecognition Borderline        0.587            0.3346 254  0.25197
+ ViolationRecognition    Uncivil        0.909            0.9173 254 -0.00787
+  EnforcementSeverity      Civil        0.823            0.1181 254  0.70472
+  EnforcementSeverity Borderline        1.087            0.5197 254  0.56693
+  EnforcementSeverity    Uncivil        2.295            2.5394 254 -0.24409
+  CI_low CI_high      t  df        p     dz   p_holm
+  0.2780  0.3992 11.000 253 2.93e-23  0.690 8.80e-23
+  0.1791  0.3248  6.814 253 6.91e-11  0.428 1.38e-10
+ -0.0426  0.0269 -0.447 253 6.56e-01 -0.028 6.56e-01
+  0.5691  0.8404 10.232 253 8.69e-21  0.642 2.61e-20
+  0.4174  0.7164  7.468 253 1.32e-12  0.469 2.64e-12
+ -0.3896 -0.0986 -3.303 253 1.09e-03 -0.207 1.09e-03
+
+--- 6. Order blocks ---
+  Order  n
+ Order1 47
+ Order2 27
+ Order3 40
+ Order4 50
+ Order5 31
+ Order6 59
+
+--- 6. Order blocks vs equal allocation ---
+ ChiSq df       p Min_n Max_n
+  17.2  5 0.00417    27    59
