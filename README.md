@@ -55,7 +55,7 @@ Each post was rated on a five-point action scale: *take no action*, *issue a war
 
 ### `Input_data_wide/`
 
-- **`Prepped data_Wide_Format.csv`**: 254 rows, one per participant. Holds the order block, party, both outcomes for every post (non-political `NP 1–3`, political `AL-`/`OP-` × civility, spam fillers `S1`/`SS`) and demographics (age, gender, ethnicity, employment, education). Respondent IDs are anonymised panel identifiers.
+- **`Prepped data_Wide_Format.csv`**: 254 rows, one per participant. Holds the order block, party, both outcomes for every post (non-political `NP 1–3`, political `AL-`/`OP-` × civility, spam fillers `S1`/`SS`) and demographics (age, gender, ethnicity, employment, education). Respondent IDs are random (`P001`–`P254`), assigned for this repository, and are not the panel provider's IDs.
 - **`Topic_Mapping.csv`**: maps each order block × party × alignment × civility cell to its meme topic (T1–T6) and label, e.g. `Mamdani; Pooh` or `Green energy; Spongebob`.
 
 ### `Input_data_long/`
@@ -72,7 +72,7 @@ The analysis scripts read the `.rds` file. Its columns are:
 
 | Column | Description |
 |---|---|
-| `ParticipantID` | Anonymised respondent ID |
+| `ParticipantID` | Random participant ID (`P001`–`P254`) |
 | `Order` | Counterbalancing block (`Order1`–`Order6`) |
 | `PoliticalLeaning` | `Democrat (Left-aligned)` or `Republican (Right-aligned)` |
 | `Condition` | Cell label, e.g. `AL-Borderline`, `OP-Uncivil`, `NP 1`, `S1` |
