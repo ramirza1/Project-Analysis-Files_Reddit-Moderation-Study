@@ -67,3 +67,11 @@ Participants: 254
 --- 6. Order blocks vs equal allocation ---
  ChiSq df       p Min_n Max_n
   17.2  5 0.00417    27    59
+
+--- 7. Alignment gap among participants who flagged the clear spam post ---
+                   DV   N    Gap CI_low CI_high    t  df       p    dz
+ ViolationRecognition 182 0.0531 0.0147  0.0915 2.73 181 7.0e-03 0.202
+  EnforcementSeverity 182 0.2802 0.1698  0.3906 5.01 181 1.3e-06 0.371
+ Share_flagged_spam
+              0.717
+              0.717
